@@ -1,0 +1,13 @@
+field,label,form,type,min,max,codes,unit,required
+participant_id,Participant ID,Enrollment,id,,,,,yes
+site,Site,Enrollment,category,,,Ashford|Briar|Calder|Dunmore|Elmside|Fenwick,,yes
+group,Group,Enrollment,category,,,Case|Comparison,,yes
+sex,Sex,Enrollment,category,,,Female|Male,,yes
+age,Age at consent,Enrollment,number,10,18,,years,yes
+consent_date,Consent date,Enrollment,date,,,,,yes
+visit_date,Visit date,Visit,date,,,,,yes
+symptom_score,Symptom score,Questionnaire,number,0,60,,points,yes
+sleep_hours,Sleep per night,Sleep tracker,number,3,13,,hours,yes
+reaction_ms,Reaction time,Cognitive task,number,150,1500,,ms,yes
+accuracy_pct,Task accuracy,Cognitive task,number,40,100,,%,yes
+motion_mm,Head movement,MRI scan,number,0,3,,mm,yes

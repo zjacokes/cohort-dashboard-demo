@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-site cohort monitor | Zachary Jacokes</title>
+<meta name="description" content="A working demo of a research data dashboard: file checks, site comparisons, missing data and group summaries. All data are synthetic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400..700&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="wrap">
+  <p class="back"><a href="https://www.jacokes.com/projects">Zachary Jacokes: Projects</a></p>
+  <h1>Multi-site cohort monitor</h1>
+  <p class="lede">Finds problems in a study&rsquo;s data while there is still time to fix them. The sample is a made-up study of 600 people at six clinics, with errors planted for the checks to catch.</p>
+  <p class="notice"><strong>All data here are synthetic.</strong> No real participants, sites or results.</p>
+</header>
+
+<main class="wrap">
+
+<section aria-labelledby="h-data">
+  <h2 id="h-data">Data</h2>
+  <div class="sources" role="radiogroup" aria-label="Which data to load">
+    <label><input type="radio" name="source" value="cohort_with_errors.csv" checked> Sample with planted errors</label>
+    <label><input type="radio" name="source" value="cohort_clean.csv"> Same sample, no errors</label>
+    <label><input type="radio" name="source" value="own"> Your own CSV</label>
+  </div>
+  <div id="own" hidden>
+    <input type="file" id="file" accept=".csv,text/csv" aria-label="Choose a CSV file">
+    <p class="small">The file is read in this browser and is not uploaded. It needs the columns in the <a href="data/dictionary.csv" download>data dictionary</a>. Please don&rsquo;t use real participant data in a demo.</p>
+  </div>
+  <p id="read" class="small" role="status"></p>
+</section>
+
+<div id="results">
+
+<section aria-labelledby="h-attn">
+  <div class="head"><h2 id="h-attn">What needs attention</h2><button type="button" id="dl-findings">Download list (CSV)</button></div>
+  <ul id="issues"></ul>
+  <div id="detail" hidden></div>
+</section>
+
+<section aria-labelledby="h-sites" id="sites">
+  <div class="head"><h2 id="h-sites">Site by site</h2><label>Measure <select id="site-measure"></select></label></div>
+  <p class="small" id="site-note"></p>
+  <div id="panels"></div>
+  <details class="how"><summary>How sites are checked</summary>
+    <p>Each site gets two checks on each measure. One compares it with all the other sites. The other looks for a month when its results shifted. Both first remove the average difference between cases and comparisons, so a site that enrolls more cases isn&rsquo;t flagged for that.</p>
+    <p>The page runs dozens of checks at once, so the limits are strict. When I shuffled the clean sample 1,000 times, so that nothing was really wrong, 5.5% of the shuffled studies raised any flag. The cost is that smaller problems can go unnoticed.</p>
+  </details>
+</section>
+
+<section aria-labelledby="h-explore">
+  <h2 id="h-explore">Explore the cohort</h2>
+  <form id="filters" aria-label="Filters for the charts and tables below">
+    <label>Site <select id="f-site"></select></label>
+    <label>Group <select id="f-group"></select></label>
+    <label>Sex <select id="f-sex"></select></label>
+    <label>Age from <input id="f-min" type="number" min="10" max="18" step="1" value="10"></label>
+    <label>to <input id="f-max" type="number" min="10" max="18" step="1" value="18"></label>
+    <button type="reset">Clear filters</button>
+  </form>
+  <p id="match" role="status"></p>
+
+  <div class="two">
+    <div>
+      <h3>Enrollment</h3>
+      <div id="enroll"></div>
+    </div>
+    <div>
+      <div class="head"><h3>Distribution</h3><label>Measure <select id="dist-measure"></select></label></div>
+      <div id="dist"></div>
+    </div>
+  </div>
+
+  <h3>Completed visits with usable data</h3>
+  <p class="small">Counts only people who have had their visit. Select a cell to see who is missing.</p>
+  <div class="scroll" id="complete"></div>
+  <div id="who" hidden tabindex="-1" aria-live="polite"></div>
+
+  <div class="head"><h3>Cases and comparisons</h3><button type="button" id="dl-table">Download table (CSV)</button></div>
+  <div class="scroll" id="table1"></div>
+  <p class="small">Means are shown with standard deviations. Differences are case minus comparison with 95% confidence intervals (Welch for means, Newcombe for percentages). The intervals treat participants as independent and do not adjust for site.</p>
+</section>
+
+</div>
+</main>
+
+<footer><div class="wrap">
+  <p>Built by <a href="https://www.jacokes.com">Zachary Jacokes</a>. <a href="https://github.com/zjacokes/cohort-dashboard-demo">Code, tests and data generator on GitHub</a>.</p>
+</div></footer>
+
+<div id="tip" role="presentation" hidden></div>
+<script src="core.js"></script>
+<script src="sample-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
