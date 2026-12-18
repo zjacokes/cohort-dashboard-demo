@@ -1,39 +1,71 @@
-# Multi-site cohort monitor
+# Multi-site cohort monitoring dashboard
 
-A working demo of a research data dashboard. It reads a study's data file, finds problems, compares sites, tracks missing data and summarizes the groups.
+[Launch the interactive demo](https://zjacokes.github.io/cohort-dashboard-demo/)
 
-**[Try it in your browser](https://zjacokes.github.io/cohort-dashboard-demo/)**
+I manage data collection and quality control for a multi-site clinical
+research study at UVA. One of the recurring problems in that job is
+that a change in how a site collects data can go unnoticed for months.
+By the time someone begins an analysis, it may be too late to do
+anything about it.
 
-All data are synthetic. The sample is a made-up study of 600 people at six clinics. Every row comes from a random number generator in [`scripts/make_data.py`](scripts/make_data.py), and nothing is copied from, or fitted to, a real study.
+I built a dashboard for our research staff to monitor collection
+progress, investigate missing assessments, and generate cohort
+summaries independently. This repository contains a standalone
+demonstration of that workflow using a synthetic cohort of 600
+participants across six fictional research sites.
 
-## Why I built it
+All processing takes place locally in the browser. The demo requires
+no installation or backend server.
 
-I run data systems for a multi-site clinical study. Most of the value of a dashboard there comes from catching a problem while a site can still fix it. The dashboard I built for work is tied to that study and its data, so this is a separate demo of the same kind of tool.
+## Purpose?
 
-## What it does
+I run data systems for a multi-site clinical study. Most of the value of a dashboard there comes from catching problems while it's fixable. The dashboard I built for work is tied to that study and its data, so this is a separate demo of the same kind of tool.
 
-- **Checks the file** against a data dictionary: missing columns, duplicate participants, impossible values, unknown codes, unreadable dates, visits before consent, and values that look like the wrong unit.
-- **Compares sites** on every measure, and looks for the month when a site's results shifted.
-- **Tracks missing data** by site and form, counting only people who have had their visit.
-- **Explores the cohort** with filters for site, group, sex and age.
-- **Summarizes cases and comparisons** with 95% confidence intervals, and exports the tables.
+## Exploring the demo
 
-Everything runs in the browser. There is no server, and a file you open isn't uploaded.
+The dashboard opens with a dataset containing several deliberately
+introduced problems. For example, Calder switched tablets in March
+2026, introducing a 110 ms increase in recorded reaction times.
+Dunmore stopped returning a substantial proportion of its
+questionnaires, and Fenwick consistently recorded higher head motion
+during MRI acquisition.
 
-## Can you trust the checks?
+Select any of the alerts to inspect the underlying records or site
+comparisons. Switching to the clean dataset removes the planted
+errors while retaining the same underlying cohort.
 
-I planted known errors in the sample so that the tests can confirm the page finds them.
+## Validation
 
-| Planted problem | Found |
+I generated two versions of the same synthetic cohort, one clean
+and one containing surreptitious data entry errors and site-level effects.
+The automated tests compare the dashboard's findings against those
+known errors and check the statistical calculations against SciPy.
+
+| Sneaky problem | Found |
 | --- | --- |
 | One site's reaction times slow by 110 ms after new tablets in March 2026 | Yes, dated to March 2026 |
 | One site's scans show more head movement throughout | Yes |
 | One site stops returning many questionnaires | Yes |
 | 3 duplicates, 8 values in the wrong unit, 3 impossible ages, 2 unknown codes, 4 visits before consent | All 20, with nothing else listed |
 
-**False alarms.** I shuffled the clean sample 1,000 times so that any difference between sites was chance. 5.5% of those studies raised at least one site flag. Run `node tests/false_alarms.js 1000` to repeat it.
+### False-positive rate
 
-**What it can miss.** The limits are strict because the page runs dozens of checks at once. With about 50 visits before and after a change, a shift has to be about one standard deviation to be flagged reliably. An 80 ms tablet shift went unflagged when I tried it.
+The dashboard evaluates multiple measures across six sites and
+searches for potential changes over time. I wanted to know how
+often this would flag a site in the absence of a systematic problem.
+
+I permuted the measurement data within diagnostic groups 1,000
+times, preserving the original enrollment structure and visit
+dates. At least one site-level alert was raised in 5.5% of the
+permuted datasets.
+
+    node tests/false_alarms.js 1000
+
+### Sensitivity
+
+The detection thresholds favor specificity. In the sample dataset,
+the dashboard identified a 110 ms reaction-time shift but missed
+an 80 ms shift under otherwise similar conditions.
 
 Other limits:
 
