@@ -17,10 +17,6 @@ participants across six fictional research sites.
 All processing takes place locally in the browser. The demo requires
 no installation or backend server.
 
-## Purpose?
-
-I run data systems for a multi-site clinical study. Most of the value of a dashboard there comes from catching problems while it's fixable. The dashboard I built for work is tied to that study and its data, so this is a separate demo of the same kind of tool.
-
 ## Exploring the demo
 
 The dashboard opens with a dataset containing several deliberately
@@ -37,11 +33,12 @@ errors while retaining the same underlying cohort.
 ## Validation
 
 I generated two versions of the same synthetic cohort, one clean
-and one containing surreptitious data entry errors and site-level effects.
-The automated tests compare the dashboard's findings against those
-known errors and check the statistical calculations against SciPy.
+and one containing intentionally-planted data entry errors and 
+site-level effects. The automated tests compare the dashboard's 
+findings against those known errors and check the statistical 
+calculations against SciPy.
 
-| Sneaky problem | Found |
+| Planted error | Detection result |
 | --- | --- |
 | One site's reaction times slow by 110 ms after new tablets in March 2026 | Yes, dated to March 2026 |
 | One site's scans show more head movement throughout | Yes |
@@ -67,9 +64,9 @@ The detection thresholds favor specificity. In the sample dataset,
 the dashboard identified a 110 ms reaction-time shift but missed
 an 80 ms shift under otherwise similar conditions.
 
-Other limits:
+### Limitations:
 
-- Values that fail a check are treated as missing. The page never corrects them, because the source record has to decide.
+- Values that fail a check are treated as missing. Invalid values are treated as missing until they can be verified against the original records.
 - Site comparisons adjust for group, but not for age or sex.
 - Confidence intervals treat participants as independent and don't adjust for site.
 
@@ -85,7 +82,7 @@ python tests/make_reference.py   # remake the reference statistics (needs scipy)
 
 ## Files
 
-| File | What it holds |
+| File | Description |
 | --- | --- |
 | `docs/core.js` | File checks, statistics and site checks |
 | `docs/app.js` | The page: charts, filters and downloads |
